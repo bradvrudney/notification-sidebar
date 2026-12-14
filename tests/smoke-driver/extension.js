@@ -440,6 +440,26 @@ export default class SmokeDriver extends Extension {
         this._check('docked panel is offered in the Ctrl+Alt+Tab switcher',
             Main.ctrlAltTabManager._items.some(i => i.root === panel._actor));
 
+        // A bar along the bottom edge that reserves its own space, as the
+        // Window List extension's taskbar does: the panel stops above it.
+        const bar = new St.Widget({reactive: true, width: monitor.width, height: 36});
+        bar.set_position(monitor.x, monitor.y + monitor.height - bar.height);
+        Main.layoutManager.addChrome(bar, {affectsStruts: true});
+        Main.uiGroup.set_child_above_sibling(bar, Main.layoutManager.panelBox);
+        await this._wait(700);
+        const bottom = () => panel._actor.y + panel._actor.height;
+        const pickedOnBar = () => global.stage.get_actor_at_pos(Clutter.PickMode.REACTIVE,
+            monitor.x + monitor.width - 100, bar.y + bar.height / 2);
+        this._check('docked panel stops above a bar along the bottom edge',
+            bottom() === bar.y - 6 && pickedOnBar() === bar && workWidth() === full - strip,
+            `panel bottom ${bottom()}, bar top ${bar.y}, picked ${pickedOnBar()}, ${state()}`);
+        Main.layoutManager.removeChrome(bar);
+        bar.destroy();
+        await this._wait(700);
+        this._check('with the bar gone the docked panel runs to the bottom edge again',
+            bottom() === monitor.y + monitor.height - 6,
+            `panel bottom ${bottom()} of ${monitor.y + monitor.height}`);
+
         // New while docked: stays new until the panel has been looked at.
         const acted = this._notify('Docked one');
         const arrived = await this._waitFor(() => !!this._rowWithTitle('Docked one'), 3000);

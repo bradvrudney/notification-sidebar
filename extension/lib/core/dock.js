@@ -12,21 +12,32 @@ export const LOOK_MS = 1000;
 // taken as parked there, not in use: whatever came before no longer counts.
 export const IDLE_MS = 30000;
 
-// `monitor` is {x, y, width, height}. Returns the panel's box (`card`) and
-// the strip a docked panel reserves (`strip`): the card plus a margin each
-// side, the full height of the monitor, against its right edge.
-export function panelGeometry({monitor, topBarHeight, scale}) {
+// `monitor` and `workArea` are {x, y, width, height}; `workArea` is the part
+// of the monitor that bars reserving space along its edges leave free (the
+// top bar, a taskbar along the bottom, the panel's own strip once docked).
+// Returns the panel's box (`card`) and the strip a docked panel reserves
+// (`strip`): the card plus a margin each side, the full height of the
+// monitor, against its right edge.
+//
+// The card keeps to the work area from top to bottom, so it never lies over
+// another bar, and below the top bar even when that reserves no space. Side
+// to side it goes by the monitor: its own strip is what narrows the work area.
+export function panelGeometry({monitor, workArea = monitor, topBarHeight, scale}) {
     const width = PANEL_WIDTH * scale;
     const margin = MARGIN * scale;
     const right = monitor.x + monitor.width;
-    const top = monitor.y + topBarHeight + margin;
+    // The window manager reports a work area with no size when bars have
+    // taken all of the monitor; there is then nothing to keep to.
+    const free = workArea.height > 0 ? workArea : monitor;
+    const top = Math.max(monitor.y + topBarHeight, free.y) + margin;
+    const bottom = Math.min(monitor.y + monitor.height, free.y + free.height) - margin;
     const stripWidth = Math.min(width + 2 * margin, monitor.width);
     return {
         card: {
             x: right - width - margin,
             y: top,
             width,
-            height: Math.max(0, monitor.y + monitor.height - margin - top),
+            height: Math.max(0, bottom - top),
         },
         strip: {
             x: right - stripWidth,

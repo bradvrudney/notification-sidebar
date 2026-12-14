@@ -135,6 +135,9 @@ export class SidebarPanel {
         this._topBarId = this._topBar.connect('notify::height', () => this._reposition());
         this._themeContext = St.ThemeContext.get_for_stage(global.stage);
         this._scaleId = this._themeContext.connect('notify::scale-factor', () => this._reposition());
+        // Another bar taking or giving up space along an edge: a taskbar
+        // along the bottom appearing, say.
+        this._workAreaId = global.display.connect('workareas-changed', () => this._reposition());
         const syncShown = () => this._syncShown();
         this._overviewIds = ['showing', 'hiding', 'hidden']
             .map(signal => Main.overview.connect(signal, syncShown));
@@ -455,6 +458,10 @@ export class SidebarPanel {
             this._scaleId = null;
         }
         this._themeContext = null;
+        if (this._workAreaId) {
+            global.display.disconnect(this._workAreaId);
+            this._workAreaId = null;
+        }
         for (const id of this._overviewIds ?? [])
             Main.overview.disconnect(id);
         this._overviewIds = [];
@@ -502,6 +509,7 @@ export class SidebarPanel {
             return;
         const {card, strip} = panelGeometry({
             monitor,
+            workArea: Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex),
             topBarHeight: Main.layoutManager.panelBox.height,
             scale: St.ThemeContext.get_for_stage(global.stage).scale_factor,
         });

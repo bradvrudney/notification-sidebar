@@ -170,8 +170,13 @@ last-seen time; it is derived, not stored per record.
 
 ### Panel
 
-- Full height below the top bar on the primary monitor, about 360 px wide, floating with
-  rounded corners in the Shell's own style, following the system accent colour.
+- On the primary monitor, about 360 px wide, floating with rounded corners in the Shell's own
+  style, following the system accent colour.
+- It runs from below the top bar to the bottom edge, or to the top of a bar that something
+  else keeps along that edge (the Window List extension's taskbar, for one). Top to bottom it
+  keeps to the monitor's work area, popup or docked, and is laid out again whenever the work
+  area changes, so it never lies over another bar. Side to side it goes by the monitor, since
+  its own strip is what narrows the work area once it is docked.
 - Slides in from the right edge; honours the reduced-animation setting.
 - Closes on Esc, on click outside, and on the bell or Super+V again.
 - Top to bottom: title with new count and "⋯" menu; search field (when enabled); scrolling
@@ -290,7 +295,8 @@ The "⋯" menu's view choice writes `view` directly; there is no separate "defau
 - A headless smoke test (`make smoke`) that drives the real extension in an isolated Shell with
   virtual pointer and keyboard input. For the docked panel it uses a real window to check that
   a maximised window stops at the strip, that typing reaches the search field, and that
-  fullscreen hides the panel.
+  fullscreen hides the panel; and a stand-in taskbar to check that the panel stops above a
+  bar along the bottom edge.
 - Manual checklist run in a development Shell session, driven by `notify-send` and a GTK test
   app: recording, live buttons, app exit, 10-per-app overflow, logout and back in, lock and
   unlock, disable and re-enable restoring the clock menu and Super+V.

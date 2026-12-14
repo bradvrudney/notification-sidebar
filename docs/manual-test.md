@@ -54,6 +54,7 @@ Run after `make install`, a logout and login, and `gnome-extensions enable notif
 - [ ] Esc, a click outside, the bell and Super+V each close the panel.
 - [ ] Opening the panel and closing it clears the count on the bell. The divider stays where it was while the panel was open.
 - [ ] With animations turned off in GNOME settings, the panel appears and disappears without sliding.
+- [ ] Turn on the Window List extension, which adds a taskbar along the bottom edge. The panel ends just above the taskbar, pinned or not, and the workspace switcher at the taskbar's right end can still be clicked. Turn Window List off and the panel runs down to the bottom edge again.
 - [ ] Tab and Shift+Tab move focus through the search field, the pin button, the three-dots button, the rows and the Do Not Disturb row, and back. Space and Enter toggle Do Not Disturb on that row.
 
 ## Pinned

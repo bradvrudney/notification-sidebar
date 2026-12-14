@@ -47,6 +47,63 @@ test('dock: strip never exceeds the monitor; card height never negative', () => 
     assertEqual(g.card.height, 0);
 });
 
+test('dock: card stops above a bar that reserves the bottom edge', () => {
+    // A 36 px taskbar along the bottom, as the work area reports it.
+    const g = panelGeometry({
+        monitor: {x: 0, y: 0, width: 1280, height: 800},
+        workArea: {x: 0, y: 32, width: 1280, height: 732},
+        topBarHeight: 32, scale: 1,
+    });
+    assertEqual(g.card, {x: 930, y: 38, width: 344, height: 800 - 36 - MARGIN - 38});
+    // The reserved strip is not drawn: it still runs the height of the monitor.
+    assertEqual(g.strip, {x: 924, y: 0, width: 356, height: 800});
+});
+
+test('dock: the strip the panel itself reserves, narrowing the work area, does not move the card', () => {
+    const monitor = {x: 0, y: 0, width: 1536, height: 864};
+    const before = panelGeometry({
+        monitor, workArea: {x: 0, y: 32, width: 1536, height: 796}, topBarHeight: 32, scale: 1,
+    });
+    const docked = panelGeometry({
+        monitor, workArea: {x: 0, y: 32, width: 1180, height: 796}, topBarHeight: 32, scale: 1,
+    });
+    assertEqual(docked, before);
+    assertEqual(docked.card, {x: 1186, y: 38, width: 344, height: 784});
+});
+
+test('dock: card starts below whatever reserves space under the top bar', () => {
+    const g = panelGeometry({
+        monitor: {x: 0, y: 0, width: 1280, height: 800},
+        workArea: {x: 0, y: 60, width: 1280, height: 740},
+        topBarHeight: 32, scale: 1,
+    });
+    assertEqual(g.card.y, 60 + MARGIN);
+    assertEqual(g.card.height, 800 - MARGIN - (60 + MARGIN));
+});
+
+test('dock: a top bar that reserves no space is still kept clear', () => {
+    const monitor = {x: 0, y: 0, width: 1280, height: 800};
+    const g = panelGeometry({monitor, workArea: monitor, topBarHeight: 32, scale: 1});
+    assertEqual(g.card, {x: 930, y: 38, width: 344, height: 756});
+});
+
+test('dock: follows a work area on a monitor away from the origin, scaled', () => {
+    const g = panelGeometry({
+        monitor: {x: 1920, y: 100, width: 3840, height: 2160},
+        workArea: {x: 1920, y: 164, width: 3840, height: 2024},
+        topBarHeight: 64, scale: 2,
+    });
+    assertEqual(g.card, {x: 5060, y: 176, width: 688, height: 2000});
+});
+
+test('dock: a work area with no size is ignored', () => {
+    const monitor = {x: 0, y: 0, width: 1280, height: 800};
+    const g = panelGeometry({
+        monitor, workArea: {x: 0, y: 0, width: -1, height: -1}, topBarHeight: 32, scale: 1,
+    });
+    assertEqual(g, panelGeometry({monitor, topBarHeight: 32, scale: 1}));
+});
+
 test('look: leaving without ever being over the panel is not a look', () => {
     assertEqual(new LookTracker().leave(5000), false);
 });
